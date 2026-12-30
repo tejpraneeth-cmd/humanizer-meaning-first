@@ -43,10 +43,8 @@
     "source": "The apparatus was cleaned prior to use.",
     "revision": "The apparatus was cleaned before use.",
     "expect_pass": true,
-    "checker_pass": false,
-    "flags": [
-      "logic cue: conditions and timing"
-    ]
+    "checker_pass": true,
+    "flags": []
   },
   {
     "id": 6,
@@ -488,10 +486,8 @@
     "source": "The experiment did not include a control group.",
     "revision": "No control group was included in the experiment.",
     "expect_pass": true,
-    "checker_pass": false,
-    "flags": [
-      "logic cue: negation/exception"
-    ]
+    "checker_pass": true,
+    "flags": []
   },
   {
     "id": 55,
@@ -665,10 +661,8 @@
     "source": "I would appreciate your feedback on the draft.",
     "revision": "I'd appreciate your feedback on the draft.",
     "expect_pass": true,
-    "checker_pass": false,
-    "flags": [
-      "logic cue: modality"
-    ]
+    "checker_pass": true,
+    "flags": []
   },
   {
     "id": 74,
@@ -721,10 +715,8 @@
     "source": "I would like to request an extension.",
     "revision": "I'd like to request an extension.",
     "expect_pass": true,
-    "checker_pass": false,
-    "flags": [
-      "logic cue: modality"
-    ]
+    "checker_pass": true,
+    "flags": []
   },
   {
     "id": 80,
@@ -759,10 +751,8 @@
     "source": "I have not finished the report yet.",
     "revision": "I haven't finished the report yet.",
     "expect_pass": true,
-    "checker_pass": false,
-    "flags": [
-      "logic cue: negation/exception"
-    ]
+    "checker_pass": true,
+    "flags": []
   },
   {
     "id": 84,

@@ -1,3 +1,27 @@
+## V2.0.0-beta.3 (2026-12-30) — experimental pre-release
+
+- Consolidate beta.2 targeted negation repair and the verified editorial-engine upgrade.
+- Reduce core skill instructions from 2,656 to 1,367 words; retain four editing modes, automatic routing, source-language defaults, clean output, technical safeguards and complete alignment.
+- Prioritise editorial diagnosis and reader benefit; permit scoped sentence restructuring in flexible modes, retain unchanged text when it already works, and review meaning in both directions.
+- Preserve the post-negation checker, original CLI, licence, icon, agent configuration, references and benchmark labels.
+- Regression: 26/26 methods passed. Gate A: 85/90 acceptable edits unflagged; 10/10 adversarial flagged. Gate A remains unmet. Gate B and independent author-voice evaluation remain pending.
+- Two exploratory constructed-passage comparisons show potential improvements in readability; they are not proof of superiority or detector performance.
+- Package for experimental pre-release evaluation only; stable V2 remains blocked. Use the existing explicit beta skill name; importing may replace an older beta but must not replace stable V1.0.
+
+## Beta.2 targeted negation repair (development patch)
+
+- Recognise equivalent simple negative active/passive inclusion while requiring exact subject/object bindings; do not equate arbitrary "not" and "no".
+- Preserve all prior tests and add three regression methods with positive and negative cases.
+- 26/26 regression methods pass; benchmark 85/90 acceptable and 10/10 adversarial, original labels unchanged. Gate A and Gate B remain open.
+
+## V2.0.0-beta.2 repair candidate (2026-12-30)
+
+- Extended beta.1 checker rather than replacing it; preserved positional CLI, protected terms, alignment validation and exit codes.
+- Added currency literal checks, scoped heading function-word handling, narrow passive/past-tense/modal and temporal relationship checks, explicit qualifier flags and cannot/contraction normalization.
+- Clarified the four existing modes; improved paragraph-level editorial guidance without weakening meaning safeguards.
+- Preserved original references and examples, adding guidance rather than replacing them. Refreshed benchmark observations and README.
+- All 14 existing regression methods plus 9 new methods pass. Gate A remains 84/90 and 10/10; Gate B remains pending. Experimental repair source only, not a stable release.
+
 ## Beta packaging correction
 
 Separate beta skill name; explicit invocation preferred. Checker-backed tests replace superficial assertions. Semantic fixtures are not model validation.

@@ -178,3 +178,21 @@ Good: Because no physical sensors were used, the simulated system only estimates
 Bad: The system monitors energy consumption. (Drops cause, simulation state and estimation limitation.)
 
 For technical source text, compile a source-specific protected phrase list containing names, acronyms, defined multiword terms, and precise role or measurement labels. Pass it to the literal checker, then manually verify which actor carries out each action. Do not assume token counts establish these relationships.
+
+## Beta.2: paragraph and heading edits
+
+**Original:** The system records energy use. The system also reports voltage anomalies.
+
+**Academic or Presentation:** The system records energy use and reports voltage anomalies.
+
+**Strict:** The system records energy use. It also reports voltage anomalies.
+
+Both preserve the two functions; only grouped modes permit the merge. Do not add real-time monitoring, automation, or achieved savings unless stated.
+
+**Original:** WHAT PIXXEL BUILDING
+
+**Edited:** WHAT PIXXEL IS BUILDING
+
+A grammar correction should not add a technical identifier. An explicitly protected term remains checked.
+
+**Meaning drift:** “Motor supplied with 5 V; sensor supplied with 3 V” must never become “Motor supplied with 3 V; sensor supplied with 5 V.” Passive clauses, modality and temporal links require contextual review even when every literal survives.

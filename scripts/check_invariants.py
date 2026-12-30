@@ -11,7 +11,11 @@ import sys
 NUM = r"[+\-−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+\-−]?\d+)?"
 BOUND = r"(?<![\w.])"
 UNIT = r"(?:m/s²|m/s\^2|m/s|rad/s|rad|km/h|N[·⋅]m|N|kWh|mWh|Wh|kW|mW|µW|μW|W|mAh|Ah|mA|µA|μA|A|mV|µV|μV|V|GHz|MHz|kHz|Hz|RPM|rpm|MPa|kPa|Pa|kg|mg|µg|μg|g|km|cm|mm|µm|μm|nm|m²|cm²|mm²|m³|cm³|mm³|m|ms|µs|μs|ns|s|min|h|°C|°F|K|°|dB|%|percent|percentage points|GB|MB|KB|GiB|MiB|KiB|bytes|bits)"
+# Preserve currency symbols/codes with amounts, including Indian digit grouping.
+MONEY_NUM = r"[+\-−]?(?:\d{1,3}(?:,\d{3})+|\d{1,3}(?:,\d{2})*,\d{3}|\d+)(?:\.\d+)?"
+CURRENCY = r"(?:US\$|CA\$|AU\$|A\$|C\$|HK\$|S\$|[$€£¥₹₩]|\b(?:INR|USD|EUR|GBP|JPY|CAD|AUD|CNY|KRW)\b)"
 PATTERNS = {
+    "currency amounts": re.compile(BOUND + CURRENCY + r"[ \t]*" + MONEY_NUM + r"(?!\d|,\d)"),
     "number-unit pairs": re.compile(BOUND + NUM + r"[ \t]*" + UNIT + r"(?![\w/²³])"),
     "numeric comparisons": re.compile(r"(?:<=|>=|≤|≥|≠|≈|<|>|=|±)[ \t]*" + NUM),
     "numeric ranges and tolerances": re.compile(BOUND + NUM + r"[ \t]*(?:–|—|-|±|\bto\b)[ \t]*" + NUM),
@@ -33,7 +37,7 @@ PATTERNS = {
     "uppercase acronyms": re.compile(r"\b[A-Z]{2,}(?:[-/][A-Z0-9]{2,})*\b"),
     "alphanumeric identifiers": re.compile(r"\b(?=[A-Za-z0-9_-]*[A-Za-z])(?=[A-Za-z0-9_-]*\d)[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*\b"),
 }
-NORMALIZE_WS = {"number-unit pairs", "numeric comparisons", "numeric ranges and tolerances"}
+NORMALIZE_WS = {"currency amounts", "number-unit pairs", "numeric comparisons", "numeric ranges and tolerances"}
 # These lexical cues are advisory: equivalent wording may trigger flags, and unchanged
 # cue words can still have different scope or meanings.
 LOGIC_PATTERNS = {
@@ -41,15 +45,30 @@ LOGIC_PATTERNS = {
     "logic cue: ordinal and sequence words": re.compile(r"\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth|hundredth|thousandth|millionth|initial|final|last|next|preceding|following|former|latter)\b", re.I),
     "logic cue: direction and position": re.compile(r"\b(?:left|right|leftward|rightward|leftmost|rightmost|front|rear|back|forward|forwards|backward|backwards|reverse|clockwise|anticlockwise|counterclockwise|upstream|downstream|inward|outward|upward|downward|upper|lower|top|bottom|north|south|east|west|horizontal|vertical|inner|outer|proximal|distal|anterior|posterior|inside|outside|input|output|primary|secondary)\b", re.I),
     "logic cue: effect direction and comparison": re.compile(r"\b(?:increase[sd]?|increasing|decrease[sd]?|decreasing|reduce[sd]?|reducing|raise[sd]?|raising|higher|lower|greater|smaller|larger|positive|negative|increase|decrease|improve[sd]?|improving|worsen[sd]?|worsening|minimum|maximum|mean|median|peak)\b", re.I),
+    "logic cue: explicit qualifiers": re.compile(r"\b(?:automatically|instantly|permanently|guaranteed|always)\b", re.I),
     "logic cue: modality": re.compile(r"\b(?:may|might|could|can|should|must|will|would|likely|unlikely|possibly|potentially|necessarily)\b", re.I),
     "logic cue: negation/exception": re.compile(r"\b(?:not|no|never|none|neither|nor|without|unless|except|cannot)\b|\b\w+n['’]t\b", re.I),
     "logic cue: quantities and scope": re.compile(r"\b(?:all|each|every|any|some|few|several|many|most|only|at least|at most|up to|no more than|more than|less than|fewer than|under|above|within|between)\b", re.I),
     "logic cue: conditions and timing": re.compile(r"\b(?:if|provided that|subject to|when|until|before|after|during|while|once|not yet|already|still)\b", re.I),
 }
 
+# Ignore ordinary function words only on unmistakably uppercase heading-like lines.
+# Explicit protected terms are still checked, including IS as a domain identifier.
+HEADING_FUNCTION_WORDS = frozenset("A AN AND AS AT BE BY FOR FROM IN INTO IS IT OF ON OR THE TO WITH VIA".split())
+
+def heading_function_word(text, match):
+    if match.group(0) not in HEADING_FUNCTION_WORDS:
+        return False
+    start = text.rfind("\n", 0, match.start()) + 1
+    end = text.find("\n", match.end())
+    line = text[start:end if end != -1 else len(text)]
+    return line.isupper() and len(re.findall(r"[A-Z]{2,}", line)) >= 2
+
 def extract(kind, pattern, text):
     values = []
     for match in pattern.finditer(text):
+        if kind == "uppercase acronyms" and heading_function_word(text, match):
+            continue
         if kind in NORMALIZE_WS:
             values.append(re.sub(r"[ \t]+", "", match.group(0)))
         elif kind in ("URLs", "DOIs"):
@@ -100,7 +119,7 @@ NEG_EXPANSIONS = {
     "shouldnt": "should not",
     "mustnt": "must not",
     "didnt": "did not",
-    "doesnt": "do not",
+    "doesnt": "does not",
     "dont": "do not",
     "havent": "have not",
     "hasnt": "has not",
@@ -116,7 +135,7 @@ def expand_negative_contractions(text):
         raw = m.group(0)
         key = re.sub(r"[^a-z]", "", raw.casefold())
         return NEG_EXPANSIONS.get(key, raw)
-    return re.sub(r"\b[A-Za-z]+n[’\']t\b", repl, text)
+    return re.sub(r"\b(?:cannot|[A-Za-z]+n[’\']t)\b", repl, text)
 
 def normalize_timing_phrases(text):
     return re.sub(r"\bprior\s+to\b", "before", text, flags=re.I)
@@ -148,8 +167,81 @@ def simple_relations(text):
         rows.append((subject, verb, normalized(obj)))
     return rows if len({r[0] for r in rows}) == len(rows) else None
 
+# A second conservative parser handles parallel modal, passive and past-tense
+# clauses. It only reports reassignment when both sides have the same subject
+# and predicate inventories. Unsupported grammar is not evidence of equivalence.
+EXTENDED_CLAUSE = re.compile(
+    r"^(?:the\s+)?(?P<subject>[\w-]+(?:\s+[\w-]+){0,3}?)\s+"
+    r"(?P<verb>(?:may|might|must|can|could|should|will|would)\s+[a-z]+"
+    r"|(?:was|were|is|are)\s+[a-z]+ed(?:\s+with)?"
+    r"|[a-z]+ed|drove|read|wrote|sent|held|made|took|gave|ran)\b"
+    r"(?:\s+(?P<object>.+))?$", re.I
+)
+
+def extended_relations(text):
+    parts = re.split(r";|\.\s+|,\s*(?:while|whereas|and|but)\s+|\s+and\s+",
+                     text.strip().rstrip("."), flags=re.I)
+    if len(parts) < 2:
+        return None
+    rows = []
+    for part in parts:
+        m = EXTENDED_CLAUSE.fullmatch(part.strip())
+        if not m:
+            return None
+        subject, verb, obj = (normalized((m[k] or "").casefold()) for k in ("subject", "verb", "object"))
+        if re.search(r"\b(?:and|or|if|not|that|which|when|while|before|after|but)\b", subject + " " + obj):
+            return None
+        rows.append((subject, verb, obj))
+    return rows if len({row[0] for row in rows}) == len(rows) else None
+
+TEMPORAL_CLAUSE = re.compile(
+    r"^(?:the\s+)?(?P<a>[\w-]+(?:\s+[\w-]+){0,3}?\s+[a-z]+s)"
+    r"\s+(?P<rel>before|after)\s+"
+    r"(?:the\s+)?(?P<b>[\w-]+(?:\s+[\w-]+){0,3}?\s+[a-z]+s)$", re.I
+)
+
+def temporal_edge(text):
+    m = TEMPORAL_CLAUSE.fullmatch(normalize_timing_phrases(text.strip().rstrip(".")))
+    if not m:
+        return None
+    a, b = (normalized(m[k].casefold()) for k in ("a", "b"))
+    if any(re.search(r"\b(?:and|or|if|not|when|while|before|after)\b", event) for event in (a, b)):
+        return None
+    return (a, b) if m["rel"].casefold() == "before" else (b, a)
+
+def modal_bindings(rows):
+    bindings = {}
+    for subject, verb, obj in rows:
+        parts = verb.split()
+        if len(parts) != 2 or parts[0] not in {"may", "might", "must", "can", "could", "should", "will", "would"}:
+            return None
+        bindings[(subject, parts[1], obj)] = parts[0]
+    return bindings
+
 def relation_changes(source, revised):
+    issues = []
     a, b = simple_relations(source), simple_relations(revised)
+    if not a or not b:
+        a, b = extended_relations(source), extended_relations(revised)
+    if a and b:
+        issues.extend(reassignment(a, b))
+        # A modal may move to another action without moving that action.
+        # Compare only matching subject/action/object inventories.
+        ma, mb = modal_bindings(a), modal_bindings(b)
+        if ma and mb and ma.keys() == mb.keys() and ma != mb:
+            issues.append(("possible modality reassignment", Counter(map(str, ma.items())) - Counter(map(str, mb.items())),
+                           Counter(map(str, mb.items())) - Counter(map(str, ma.items()))))
+        # Identical subjects and objects, but reassigned verbs.
+        va, vb = {(sub, obj): verb for sub, verb, obj in a}, {(sub, obj): verb for sub, verb, obj in b}
+        if va.keys() == vb.keys() and Counter(va.values()) == Counter(vb.values()) and va != vb:
+            issues.append(("possible verb reassignment", Counter(map(str, va.items())) - Counter(map(str, vb.items())),
+                           Counter(map(str, vb.items())) - Counter(map(str, va.items()))))
+    t1, t2 = temporal_edge(source), temporal_edge(revised)
+    if t1 and t2 and set(t1) == set(t2) and t1 != t2:
+        issues.append(("possible temporal relation reversal", Counter([str(t1)]), Counter([str(t2)])))
+    return issues
+
+def reassignment(a, b):
     if not a or not b:
         return []
     # Require identical subject and predicate/object inventories. Only flag reassignment.
@@ -157,6 +249,43 @@ def relation_changes(source, revised):
         return []
     left, right = Counter(map(str, a)), Counter(map(str, b))
     return [("possible clause relation reassignment", left-right, right-left)] if left != right else []
+
+# Narrow active/passive equivalence for a single, definite inclusion event.
+# Keep subject and object intact. Never use a document-wide "not" -> "no" rewrite.
+# Other verbs, embedded clauses, quantifiers and uncertain parses remain flagged.
+_INCLUSION_NP = r"[A-Za-z][A-Za-z-]*(?: [A-Za-z][A-Za-z-]*){0,3}"
+_INCLUSION_ACTIVE = re.compile(
+    rf"the (?P<subject>{_INCLUSION_NP}) did not include an? (?P<object>{_INCLUSION_NP})\.",
+    re.I,
+)
+_INCLUSION_PASSIVE = re.compile(
+    rf"no (?P<object>{_INCLUSION_NP}) was included in the (?P<subject>{_INCLUSION_NP})\.",
+    re.I,
+)
+_INCLUSION_UNSAFE = re.compile(
+    r"\b(?:and|or|nor|not|no|never|none|any|all|each|every|some|only|most|"
+    r"many|few|several|if|unless|except|which|who|that|when|while|before|"
+    r"after|during|without|until|may|might|could|must|should|will|would|"
+    r"first|last|another|other|either|neither|respectively)\b", re.I,
+)
+
+def negative_inclusion_binding(text):
+    text = normalized(expand_negative_contractions(text))
+    m = _INCLUSION_ACTIVE.fullmatch(text) or _INCLUSION_PASSIVE.fullmatch(text)
+    if not m:
+        return None
+    subject, obj = m["subject"], m["object"]
+    if _INCLUSION_UNSAFE.search(subject + " " + obj):
+        return None
+    # Capitalisation is deliberately preserved for names and abbreviations.
+    return subject, obj
+
+def equivalent_inclusion_negation(source, revised, left, right):
+    if (left, right) not in ((Counter({"not": 1}), Counter({"no": 1})),
+                             (Counter({"no": 1}), Counter({"not": 1}))):
+        return False
+    binding = negative_inclusion_binding(source)
+    return binding is not None and binding == negative_inclusion_binding(revised)
 
 def compare(source, revised, protected=(), review_logic=False):
     discrepancies = []
@@ -182,6 +311,8 @@ def compare(source, revised, protected=(), review_logic=False):
         else:
             left, right = extract(kind, pattern, source), extract(kind, pattern, revised)
         missing, added = left - right, right - left
+        if kind == "logic cue: negation/exception" and equivalent_inclusion_negation(source, revised, left, right):
+            continue
         if kind == "logic cue: quantities and scope" and missing == Counter({"between": 1}) and not added:
             m = re.search(r"\bbetween\s+([\w\s-]+?)\s+and\s+([\w\s-]+?)(?=[.;,]|$)", source, re.I)
             if m and not re.search(r"\d", m.group(0)):
