@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Compare protected source/revision literals. Flags are advisory, not semantic proof."""
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+import re
+import sys
+
+# Common measurement conventions, not a full language, citation or math parser.
+NUM = r"[+\-−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+\-−]?\d+)?"
+BOUND = r"(?<![\w.])"
+UNIT = r"(?:m/s²|m/s\^2|m/s|rad/s|rad|km/h|N[·⋅]m|N|kWh|mWh|Wh|kW|mW|µW|μW|W|mAh|Ah|mA|µA|μA|A|mV|µV|μV|V|GHz|MHz|kHz|Hz|RPM|rpm|MPa|kPa|Pa|kg|mg|µg|μg|g|km|cm|mm|µm|μm|nm|m²|cm²|mm²|m³|cm³|mm³|m|ms|µs|μs|ns|s|min|h|°C|°F|K|°|dB|%|percent|percentage points|GB|MB|KB|GiB|MiB|KiB|bytes|bits)"
+PATTERNS = {
+    "number-unit pairs": re.compile(BOUND + NUM + r"[ \t]*" + UNIT + r"(?![\w/²³])"),
+    "numeric comparisons": re.compile(r"(?:<=|>=|≤|≥|≠|≈|<|>|=|±)[ \t]*" + NUM),
+    "numeric ranges and tolerances": re.compile(BOUND + NUM + r"[ \t]*(?:–|—|-|±|\bto\b)[ \t]*" + NUM),
+    "numeric literals": re.compile(BOUND + NUM + r"(?!\d)"),
+    "numeric ordinals": re.compile(r"\b\d+(?:st|nd|rd|th)\b", re.I),
+    "URLs": re.compile(r"https?://[^\s<>\"'\])]+"),
+    "DOIs": re.compile(r"\b10\.\d{4,9}/[^\s<>\"'\])]+"),
+    "email addresses": re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b"),
+    "Markdown link targets": re.compile(r"\]\(([^)\n]+)\)"),
+    "numeric citations": re.compile(r"\[\s*\d+(?:\s*[,;–—-]\s*\d+)*\s*\]"),
+    "parenthetical author-year references": re.compile(r"\([^()\n]*[A-Za-z][^()\n]*?,?\s+(?:18|19|20)\d{2}[a-z]?(?:[;,][^()\n]*)?\)"),
+    "narrative author-year references": re.compile(r"\b[A-Z][\w'’\-]+(?:\s+et\s+al\.)?\s*\((?:18|19|20)\d{2}[a-z]?\)"),
+    "YAML frontmatter": re.compile(r"(?ms)\A---[ \t]*\n.*?^---[ \t]*$"),
+    "fenced code": re.compile(r"(?ms)^[ \t]*(?P<fence>`{3,}|~{3,})[^\n]*\n.*?^[ \t]*(?P=fence)[ \t]*$"),
+    "inline code": re.compile(r"(?<!`)`+[^`\n]+`+(?!`)"),
+    "delimited equations": re.compile(r"\$\$[\s\S]+?\$\$|(?<!\$)\$(?!\$)[^$\n]+?\$(?!\$)|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]"),
+    "direct quoted spans": re.compile(r'“[^”\n]+”|"[^"\n]+"|(?<!\w)‘(?:[^’\n]|(?<=\w)’(?=\w))+’(?!\w)|(?<!\w)\'(?:[^\'\n]|(?<=\w)\'(?=\w))+\'(?!\w)'),
+    "uppercase acronyms": re.compile(r"\b[A-Z]{2,}(?:[-/][A-Z0-9]{2,})*\b"),
+    "alphanumeric identifiers": re.compile(r"\b(?=[A-Za-z0-9_-]*[A-Za-z])(?=[A-Za-z0-9_-]*\d)[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*\b"),
+}
+NORMALIZE_WS = {"number-unit pairs", "numeric comparisons", "numeric ranges and tolerances"}
+# These lexical cues are advisory: equivalent wording may trigger flags, and unchanged
+# cue words can still have different scope or meanings.
+LOGIC_PATTERNS = {
+    "logic cue: number words": re.compile(r"\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|half|quarter|twice|double|triple)\b", re.I),
+    "logic cue: ordinal and sequence words": re.compile(r"\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth|hundredth|thousandth|millionth|initial|final|last|next|preceding|following|former|latter)\b", re.I),
+    "logic cue: direction and position": re.compile(r"\b(?:left|right|leftward|rightward|leftmost|rightmost|front|rear|back|forward|forwards|backward|backwards|reverse|clockwise|anticlockwise|counterclockwise|upstream|downstream|inward|outward|upward|downward|upper|lower|top|bottom|north|south|east|west|horizontal|vertical|inner|outer|proximal|distal|anterior|posterior|inside|outside|input|output|primary|secondary)\b", re.I),
+    "logic cue: effect direction and comparison": re.compile(r"\b(?:increase[sd]?|increasing|decrease[sd]?|decreasing|reduce[sd]?|reducing|raise[sd]?|raising|higher|lower|greater|smaller|larger|positive|negative|increase|decrease|improve[sd]?|improving|worsen[sd]?|worsening|minimum|maximum|mean|median|peak)\b", re.I),
+    "logic cue: modality": re.compile(r"\b(?:may|might|could|can|should|must|will|would|likely|unlikely|possibly|potentially|necessarily)\b", re.I),
+    "logic cue: negation/exception": re.compile(r"\b(?:not|no|never|none|neither|nor|without|unless|except|cannot)\b|\b\w+n['’]t\b", re.I),
+    "logic cue: quantities and scope": re.compile(r"\b(?:all|each|every|any|some|few|several|many|most|only|at least|at most|up to|no more than|more than|less than|fewer than|under|above|within|between)\b", re.I),
+    "logic cue: conditions and timing": re.compile(r"\b(?:if|provided that|subject to|when|until|before|after|during|while|once|not yet|already|still)\b", re.I),
+}
+
+def extract(kind, pattern, text):
+    values = []
+    for match in pattern.finditer(text):
+        if kind in NORMALIZE_WS:
+            values.append(re.sub(r"[ \t]+", "", match.group(0)))
+        elif kind in ("URLs", "DOIs"):
+            values.append(match.group(0).rstrip(".,;:!?"))
+        elif kind.startswith("logic cue:"):
+            values.append(match.group(0).casefold())
+        elif kind == "Markdown link targets":
+            values.append(match.group(1))
+        else:
+            values.append(match.group(0))
+    return Counter(values)
+
+def anchor_pattern(anchor):
+    return re.compile(
+        (r"(?<!\w)" if anchor[0].isalnum() else "") +
+        re.escape(anchor) +
+        (r"(?!\w)" if anchor[-1].isalnum() else "")
+    )
+
+def load_protected_terms(path, explicit, source):
+    """Read exact, source-selected phrases; reject unsourced or invalid selections."""
+    terms = list(explicit)
+    if path is not None:
+        saved = json.loads(path.read_text(encoding="utf-8-sig"))
+        if not isinstance(saved, list):
+            raise ValueError("protect-file must contain a JSON array of strings")
+        terms.extend(saved)
+    result = []
+    for term in terms:
+        if not isinstance(term, str) or not term.strip():
+            raise ValueError("protected terms must be nonempty strings")
+        if not anchor_pattern(term).search(source):
+            raise ValueError(f"protected term is absent from the exact source: {term!r}")
+        if term not in result:
+            result.append(term)
+    return result
+
+def compare(source, revised, protected=(), review_logic=False):
+    discrepancies = []
+    patterns = dict(PATTERNS)
+    if review_logic:
+        patterns.update(LOGIC_PATTERNS)
+    for anchor in protected:
+        if anchor:
+            patterns[f"protected term {anchor!r}"] = anchor_pattern(anchor)
+    for kind, pattern in patterns.items():
+        left, right = extract(kind, pattern, source), extract(kind, pattern, revised)
+        missing, added = left - right, right - left
+        if missing or added:
+            discrepancies.append((kind, missing, added))
+    return discrepancies
+
+BLOCK_START = re.compile(r"^\s*(?:#{1,6}\s|[-+*]\s|\d+[.)]\s|\||>\s)")
+FENCE_START = re.compile(r"^[ \t]*(`{3,}|~{3,})")
+def units(text):
+    """Separate paragraphs and Markdown outline rows without splitting a code fence."""
+    blocks, buffer, fence = [], [], None
+    def flush():
+        if buffer:
+            blocks.append("\n".join(buffer))
+            buffer.clear()
+    for line in text.splitlines():
+        match = FENCE_START.match(line)
+        if fence:
+            buffer.append(line)
+            if match and line.strip() == fence:
+                flush()
+                fence = None
+        elif match:
+            flush()
+            fence = match.group(1)
+            buffer.append(line)
+        elif not line.strip():
+            flush()
+        elif BLOCK_START.match(line):
+            flush()
+            buffer.append(line)
+        else:
+            buffer.append(line)
+    flush()
+    return blocks
+
+def structure(text):
+    """Return outline marker sequence, not a full document parse."""
+    result = []
+    fence = None
+    for line in text.splitlines():
+        match = FENCE_START.match(line)
+        if fence:
+            if match and line.strip() == fence:
+                fence = None
+            continue
+        if match:
+            fence = match.group(1)
+            result.append("fenced block")
+            continue
+        stripped = line.lstrip()
+        marker = re.match(r"(#{1,6})\s", stripped)
+        if marker:
+            result.append("heading:" + marker.group(1))
+        elif re.match(r"[-+*]\s", stripped):
+            result.append("bullet")
+        elif re.match(r"\d+[.)]\s", stripped):
+            result.append("numbered item")
+        elif stripped.startswith("|"):
+            result.append("table row")
+        elif re.match(r">\s", stripped):
+            result.append("blockquote")
+    return result
+
+def normalized(text):
+    return " ".join(text.split())
+
+def load_aligned_pairs(path, source, revised):
+    """Validate complete ordered coverage of exact user-aligned source/candidate units.
+
+    This checks textual coverage, not the correctness of sentence segmentation.
+    Each nonempty pair must contain the exact corresponding source/candidate text;
+    a whitespace-only difference between the concatenated units and files is permitted.
+    """
+    pairs = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(pairs, list) or not pairs:
+        raise ValueError("aligned-pairs must be a nonempty JSON array")
+    for n, pair in enumerate(pairs, 1):
+        if (not isinstance(pair, dict) or set(pair) != {"source", "revision"}
+            or any(not isinstance(pair[k], str) or not pair[k].strip()
+                   for k in ("source", "revision"))):
+            raise ValueError(f"pair {n} must have nonempty source and revision strings only")
+    for field, expected in (("source", source), ("revision", revised)):
+        joined = " ".join(pair[field] for pair in pairs)
+        if normalized(joined) != normalized(expected):
+            raise ValueError(f"aligned {field} does not cover the exact {field} file in order")
+    return pairs
+
+def describe(counter):
+    return ", ".join(f"{value!r} (x{count})" for value, count in counter.items())
+
+def show(issues, heading):
+    if not issues:
+        return
+    print(f"\n{heading}")
+    for kind, missing, added in issues:
+        print(f"{kind}:")
+        if missing:
+            print(f"  Missing or changed: {describe(missing)}")
+        if added:
+            print(f"  Added or changed:   {describe(added)}")
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("source", type=Path)
+    p.add_argument("revision", type=Path)
+    p.add_argument("--scope", choices=("document", "blocks"), default="document",
+                   help="also compare aligned source paragraphs/list items (recommended for strict edits)")
+    p.add_argument("--protect", action="append", default=[], metavar="TERM",
+                   help="check exact source-specific words/phrases; can repeat")
+    p.add_argument("--protect-file", type=Path, metavar="TERMS.json",
+                   help="JSON array of exact source-selected technical terms, names, and other phrases")
+    p.add_argument("--aligned-pairs", type=Path, metavar="PAIRS.json",
+                   help="check exact, ordered source/revision unit pairs (one sentence or other discrete unit per object)")
+    p.add_argument("--review-logic", action="store_true",
+                   help="also flag number words, ordinals, directions, effect direction, modality, negation, scope and condition cues")
+    args = p.parse_args()
+    try:
+        source = args.source.read_text(encoding="utf-8-sig")
+        revised = args.revision.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError) as error:
+        p.error(str(error))
+    try:
+        terms = load_protected_terms(args.protect_file, args.protect, source)
+    except (OSError, UnicodeError, ValueError) as error:
+        print(f"Protected-anchor error: {error}", file=sys.stderr)
+        return 2
+    issues = compare(source, revised, terms, args.review_logic)
+    flagged = bool(issues)
+    show(issues, "Document-level literal differences")
+    if args.scope == "blocks":
+        left, right = units(source), units(revised)
+        a, b = structure(source), structure(revised)
+        if a != b:
+            flagged = True
+            print("\nOutline structure changed; verify headings, bullets, table rows, or code blocks.")
+        if len(left) != len(right):
+            flagged = True
+            print(f"\nText-unit counts differ ({len(left)} source / {len(right)} revision); manually align all units, then check coverage and anchors.")
+        else:
+            for n, (s, r) in enumerate(zip(left, right), 1):
+                matches = compare(s, r, terms, args.review_logic)
+                if matches:
+                    flagged = True
+                    show(matches, f"Aligned text unit {n}")
+    if args.aligned_pairs:
+        try:
+            pairs = load_aligned_pairs(args.aligned_pairs, source, revised)
+        except (OSError, UnicodeError, ValueError) as error:
+            print(f"\nAlignment error: {error}", file=sys.stderr)
+            return 2
+        for n, pair in enumerate(pairs, 1):
+            matches = compare(pair["source"], pair["revision"], terms, args.review_logic)
+            if matches:
+                flagged = True
+                show(matches, f"Exact aligned pair {n}")
+        print(f"\nChecked {len(pairs)} ordered aligned pairs covering source and revision.")
+    if flagged:
+        print("\nReview the flags. Some are harmless formatting/authorised changes. Confirm meaning, relationships and coverage independently.")
+        return 1
+    print("No changes detected in scanned anchors. This does not verify meaning, scope, citation binding, factual truth, or completeness.")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

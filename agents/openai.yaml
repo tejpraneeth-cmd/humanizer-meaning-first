@@ -1,0 +1,14 @@
+interface:
+  display_name: Humanizer — Meaning First
+  short_description: Natural English editing that preserves original meaning
+  default_prompt: Use $humanizer to make the following text clearer and more natural
+    without changing its meaning.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
