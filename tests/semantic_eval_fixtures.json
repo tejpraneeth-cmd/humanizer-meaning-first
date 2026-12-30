@@ -1,0 +1,50 @@
+[
+  {
+    "id": "fixture_01_first_person_personal",
+    "category": "personal",
+    "source": "I found the instructions difficult to follow.",
+    "policy": "preserve_first_person_and_complete_sentence",
+    "expected_anchor": "I",
+    "notes": "Instruction-level editorial fixture; not a runtime model assertion."
+  },
+  {
+    "id": "fixture_02_modality_may_vs_can",
+    "category": "adversarial",
+    "source": "The valve may open.",
+    "policy": "preserve_epistemic_modality",
+    "expected_anchor": "may",
+    "notes": "Instruction-level editorial fixture; not a runtime model assertion."
+  },
+  {
+    "id": "fixture_03_proposed_qualification",
+    "category": "presentation",
+    "source": "The proposed design reduces latency.",
+    "policy": "preserve_proposed_status",
+    "expected_anchor": "proposed",
+    "notes": "Instruction-level editorial fixture; not a runtime model assertion."
+  },
+  {
+    "id": "fixture_04_objective_vs_achieved",
+    "category": "presentation",
+    "source": "The objective is to reduce manual intervention.",
+    "policy": "distinguish_objective_from_outcome",
+    "expected_anchor": "objective",
+    "notes": "Instruction-level editorial fixture; not a runtime model assertion."
+  },
+  {
+    "id": "fixture_05_attachment_condition",
+    "category": "email",
+    "source": "Please let me know if the attachment is missing.",
+    "policy": "preserve_condition_polarity",
+    "expected_anchor": "attachment is missing",
+    "notes": "Instruction-level editorial fixture; not a runtime model assertion."
+  },
+  {
+    "id": "fixture_06_responsible_entity",
+    "category": "presentation",
+    "source": "The team plans to validate the design.",
+    "policy": "preserve_responsible_entity",
+    "expected_anchor": "team",
+    "notes": "Instruction-level editorial fixture; not a runtime model assertion."
+  }
+]

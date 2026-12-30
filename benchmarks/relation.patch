@@ -1,0 +1,46 @@
+--- /tmp/check_before.py	2026-12-30 09:30:42.560603998 +0000
++++ scripts/check_invariants.py	2026-12-30 09:30:43.871168420 +0000
+@@ -87,6 +87,34 @@
+             result.append(term)
+     return result
+ 
++# Conservative relation heuristic: compare only fully parsed parallel simple clauses.
++# Unknown syntax remains a manual semantic review task; never infer equivalence.
++CLAUSE = re.compile(r"^(?:the\s+)?(?P<subject>[\w-]+(?:\s+[\w-]+){0,3}?)\s+(?P<verb>[a-z]+s)\s+(?P<object>.+)$", re.I)
++def simple_relations(text):
++    parts = re.split(r";|\.\s+|,\s*(?:while|whereas|and)\s+", text.strip().rstrip("."), flags=re.I)
++    if len(parts) < 2:
++        return None
++    rows = []
++    for part in parts:
++        m = CLAUSE.fullmatch(part.strip())
++        if not m:
++            return None
++        subject, verb, obj = (m[k].casefold() for k in ("subject", "verb", "object"))
++        if re.search(r"\b(?:and|or|if|not|that|which|when|while)\b", subject + " " + obj):
++            return None
++        rows.append((subject, verb, normalized(obj)))
++    return rows if len({r[0] for r in rows}) == len(rows) else None
++
++def relation_changes(source, revised):
++    a, b = simple_relations(source), simple_relations(revised)
++    if not a or not b:
++        return []
++    # Require identical subject and predicate/object inventories. Only flag reassignment.
++    if Counter(x[0] for x in a) != Counter(x[0] for x in b) or Counter(x[1:] for x in a) != Counter(x[1:] for x in b):
++        return []
++    left, right = Counter(map(str, a)), Counter(map(str, b))
++    return [("possible clause relation reassignment", left-right, right-left)] if left != right else []
++
+ def compare(source, revised, protected=(), review_logic=False):
+     discrepancies = []
+     patterns = dict(PATTERNS)
+@@ -100,6 +128,8 @@
+         missing, added = left - right, right - left
+         if missing or added:
+             discrepancies.append((kind, missing, added))
++    if review_logic:
++        discrepancies.extend(relation_changes(source, revised))
+     return discrepancies
+ 
+ BLOCK_START = re.compile(r"^\s*(?:#{1,6}\s|[-+*]\s|\d+[.)]\s|\||>\s)")

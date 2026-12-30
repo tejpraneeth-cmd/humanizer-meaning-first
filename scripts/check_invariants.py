@@ -27,6 +27,7 @@ PATTERNS = {
     "YAML frontmatter": re.compile(r"(?ms)\A---[ \t]*\n.*?^---[ \t]*$"),
     "fenced code": re.compile(r"(?ms)^[ \t]*(?P<fence>`{3,}|~{3,})[^\n]*\n.*?^[ \t]*(?P=fence)[ \t]*$"),
     "inline code": re.compile(r"(?<!`)`+[^`\n]+`+(?!`)"),
+    "plain equation expressions": re.compile(r"(?m)\b[A-Za-z][A-Za-z0-9_]*[ \t]*=[ \t]*[A-Za-z0-9_().+*/ \t-]+(?=[.;\n]|$)"),
     "delimited equations": re.compile(r"\$\$[\s\S]+?\$\$|(?<!\$)\$(?!\$)[^$\n]+?\$(?!\$)|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]"),
     "direct quoted spans": re.compile(r'“[^”\n]+”|"[^"\n]+"|(?<!\w)‘(?:[^’\n]|(?<=\w)’(?=\w))+’(?!\w)|(?<!\w)\'(?:[^\'\n]|(?<=\w)\'(?=\w))+\'(?!\w)'),
     "uppercase acronyms": re.compile(r"\b[A-Z]{2,}(?:[-/][A-Z0-9]{2,})*\b"),
@@ -54,7 +55,9 @@ def extract(kind, pattern, text):
         elif kind in ("URLs", "DOIs"):
             values.append(match.group(0).rstrip(".,;:!?"))
         elif kind.startswith("logic cue:"):
-            values.append(match.group(0).casefold())
+            tok = match.group(0).casefold()
+
+            values.append(tok)
         elif kind == "Markdown link targets":
             values.append(match.group(1))
         else:
@@ -86,6 +89,75 @@ def load_protected_terms(path, explicit, source):
             result.append(term)
     return result
 
+
+
+NEG_EXPANSIONS = {
+    "cant": "can not",
+    "cannot": "can not",
+    "wont": "will not",
+    "wouldnt": "would not",
+    "couldnt": "could not",
+    "shouldnt": "should not",
+    "mustnt": "must not",
+    "didnt": "did not",
+    "doesnt": "do not",
+    "dont": "do not",
+    "havent": "have not",
+    "hasnt": "has not",
+    "hadnt": "had not",
+    "isnt": "is not",
+    "arent": "are not",
+    "wasnt": "was not",
+    "werent": "were not",
+}
+
+def expand_negative_contractions(text):
+    def repl(m):
+        raw = m.group(0)
+        key = re.sub(r"[^a-z]", "", raw.casefold())
+        return NEG_EXPANSIONS.get(key, raw)
+    return re.sub(r"\b[A-Za-z]+n[’\']t\b", repl, text)
+
+def normalize_timing_phrases(text):
+    return re.sub(r"\bprior\s+to\b", "before", text, flags=re.I)
+
+def expand_unambiguous_d_for_modality(text):
+    # Only expand "'d" when paired with an explicit modal/preference verb; leave ambiguous forms (e.g. "I'd read") untouched.
+    return re.sub(
+        r"\b(i|we|you|he|she|they)[’\']d\s+(like|prefer|rather|appreciate|suggest|recommend|hope|want)\b",
+        r"\1 would \2",
+        text,
+        flags=re.I,
+    )
+
+# Conservative relation heuristic: compare only fully parsed parallel simple clauses.
+# Unknown syntax remains a manual semantic review task; never infer equivalence.
+CLAUSE = re.compile(r"^(?:the\s+)?(?P<subject>[\w-]+(?:\s+[\w-]+){0,3}?)\s+(?P<verb>[a-z]+s)\s+(?P<object>.+)$", re.I)
+def simple_relations(text):
+    parts = re.split(r";|\.\s+|,\s*(?:while|whereas|and)\s+", text.strip().rstrip("."), flags=re.I)
+    if len(parts) < 2:
+        return None
+    rows = []
+    for part in parts:
+        m = CLAUSE.fullmatch(part.strip())
+        if not m:
+            return None
+        subject, verb, obj = (m[k].casefold() for k in ("subject", "verb", "object"))
+        if re.search(r"\b(?:and|or|if|not|that|which|when|while)\b", subject + " " + obj):
+            return None
+        rows.append((subject, verb, normalized(obj)))
+    return rows if len({r[0] for r in rows}) == len(rows) else None
+
+def relation_changes(source, revised):
+    a, b = simple_relations(source), simple_relations(revised)
+    if not a or not b:
+        return []
+    # Require identical subject and predicate/object inventories. Only flag reassignment.
+    if Counter(x[0] for x in a) != Counter(x[0] for x in b) or Counter(x[1:] for x in a) != Counter(x[1:] for x in b):
+        return []
+    left, right = Counter(map(str, a)), Counter(map(str, b))
+    return [("possible clause relation reassignment", left-right, right-left)] if left != right else []
+
 def compare(source, revised, protected=(), review_logic=False):
     discrepancies = []
     patterns = dict(PATTERNS)
@@ -94,11 +166,34 @@ def compare(source, revised, protected=(), review_logic=False):
     for anchor in protected:
         if anchor:
             patterns[f"protected term {anchor!r}"] = anchor_pattern(anchor)
+    src_neg = expand_negative_contractions(source)
+    rev_neg = expand_negative_contractions(revised)
+    src_time = normalize_timing_phrases(src_neg)
+    rev_time = normalize_timing_phrases(rev_neg)
+    src_mod = expand_unambiguous_d_for_modality(src_time)
+    rev_mod = expand_unambiguous_d_for_modality(rev_time)
     for kind, pattern in patterns.items():
-        left, right = extract(kind, pattern, source), extract(kind, pattern, revised)
+        if kind == "logic cue: negation/exception":
+            left, right = extract(kind, pattern, src_neg), extract(kind, pattern, rev_neg)
+        elif kind == "logic cue: conditions and timing":
+            left, right = extract(kind, pattern, src_time), extract(kind, pattern, rev_time)
+        elif kind == "logic cue: modality":
+            left, right = extract(kind, pattern, src_mod), extract(kind, pattern, rev_mod)
+        else:
+            left, right = extract(kind, pattern, source), extract(kind, pattern, revised)
         missing, added = left - right, right - left
+        if kind == "logic cue: quantities and scope" and missing == Counter({"between": 1}) and not added:
+            m = re.search(r"\bbetween\s+([\w\s-]+?)\s+and\s+([\w\s-]+?)(?=[.;,]|$)", source, re.I)
+            if m and not re.search(r"\d", m.group(0)):
+                t1 = set(re.findall(r"[a-z]+", m.group(1).casefold())) - {"the", "a", "an"}
+                t2 = set(re.findall(r"[a-z]+", m.group(2).casefold())) - {"the", "a", "an"}
+                rev_toks = set(re.findall(r"[a-z]+", revised.casefold()))
+                if t1 and t2 and t1.issubset(rev_toks) and t2.issubset(rev_toks):
+                    continue
         if missing or added:
             discrepancies.append((kind, missing, added))
+    if review_logic:
+        discrepancies.extend(relation_changes(source, revised))
     return discrepancies
 
 BLOCK_START = re.compile(r"^\s*(?:#{1,6}\s|[-+*]\s|\d+[.)]\s|\||>\s)")

@@ -1,0 +1,944 @@
+[
+  {
+    "id": 1,
+    "category": "academic",
+    "source": "The purpose of this experiment is to examine friction.",
+    "revision": "This experiment examines friction.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 2,
+    "category": "academic",
+    "source": "It is important to note that the sample was dry.",
+    "revision": "The sample was dry.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 3,
+    "category": "academic",
+    "source": "The observations were recorded in a notebook.",
+    "revision": "We recorded the observations in a notebook.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 4,
+    "category": "academic",
+    "source": "A comparison was made between the specimens.",
+    "revision": "We compared the specimens.",
+    "expect_pass": true,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: quantities and scope"
+    ]
+  },
+  {
+    "id": 5,
+    "category": "academic",
+    "source": "The apparatus was cleaned prior to use.",
+    "revision": "The apparatus was cleaned before use.",
+    "expect_pass": true,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: conditions and timing"
+    ]
+  },
+  {
+    "id": 6,
+    "category": "academic",
+    "source": "The diagram illustrates the arrangement of the apparatus.",
+    "revision": "The diagram shows how the apparatus is arranged.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 7,
+    "category": "academic",
+    "source": "The aim is to determine the density of the material.",
+    "revision": "The aim is to find the density of the material.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 8,
+    "category": "academic",
+    "source": "The solution was prepared using distilled water.",
+    "revision": "We prepared the solution with distilled water.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 9,
+    "category": "academic",
+    "source": "The readings were obtained at room temperature.",
+    "revision": "We took the readings at room temperature.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 10,
+    "category": "academic",
+    "source": "The results are presented in the appendix.",
+    "revision": "The appendix presents the results.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 11,
+    "category": "academic",
+    "source": "The procedure was repeated to assess consistency.",
+    "revision": "We repeated the procedure to assess consistency.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 12,
+    "category": "academic",
+    "source": "The sample was placed on a flat surface.",
+    "revision": "We placed the sample on a flat surface.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 13,
+    "category": "academic",
+    "source": "The report provides an explanation of the observed behaviour.",
+    "revision": "The report explains the observed behaviour.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 14,
+    "category": "academic",
+    "source": "The equipment was inspected for damage.",
+    "revision": "We inspected the equipment for damage.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 15,
+    "category": "academic",
+    "source": "The graph shows a relationship between the variables.",
+    "revision": "The graph shows how the variables are related.",
+    "expect_pass": true,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: quantities and scope"
+    ]
+  },
+  {
+    "id": 16,
+    "category": "academic",
+    "source": "The mixture was stirred until it became clear.",
+    "revision": "We stirred the mixture until it became clear.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 17,
+    "category": "academic",
+    "source": "The calculation assumes that the surface is smooth.",
+    "revision": "The calculation assumes a smooth surface.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 18,
+    "category": "academic",
+    "source": "The experiment was conducted in the laboratory.",
+    "revision": "We conducted the experiment in the laboratory.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 19,
+    "category": "academic",
+    "source": "The measured mass was 25 g.",
+    "revision": "The mass measured 25 g.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 20,
+    "category": "academic",
+    "source": "The uncertainty was estimated from repeated measurements.",
+    "revision": "We estimated the uncertainty from repeated measurements.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 21,
+    "category": "technical",
+    "source": "The ESP32 samples the sensor at 100 Hz.",
+    "revision": "At 100 Hz, the ESP32 samples the sensor.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 22,
+    "category": "technical",
+    "source": "The chassis has a mass of 450 g.",
+    "revision": "The chassis weighs 450 g.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 23,
+    "category": "technical",
+    "source": "The battery supplies 7.4 V to the circuit.",
+    "revision": "The circuit receives 7.4 V from the battery.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 24,
+    "category": "technical",
+    "source": "The gripper is actuated by the servo.",
+    "revision": "The servo actuates the gripper.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 25,
+    "category": "technical",
+    "source": "The firmware stores the calibration parameters.",
+    "revision": "Calibration parameters are stored by the firmware.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 26,
+    "category": "technical",
+    "source": "The motor must remain disabled during calibration.",
+    "revision": "During calibration, the motor must remain disabled.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 27,
+    "category": "technical",
+    "source": "The wheel diameter is 40 mm.",
+    "revision": "The wheels have a diameter of 40 mm.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 28,
+    "category": "technical",
+    "source": "The filter removes isolated measurement spikes.",
+    "revision": "Isolated measurement spikes are removed by the filter.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 29,
+    "category": "technical",
+    "source": "The controller transmits commands over ESP-NOW.",
+    "revision": "Commands are transmitted by the controller over ESP-NOW.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 30,
+    "category": "technical",
+    "source": "The sensor has an offset of -5 V.",
+    "revision": "An offset of -5 V is present in the sensor.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 31,
+    "category": "technical",
+    "source": "The enclosure protects the circuit from dust.",
+    "revision": "Dust protection is provided by the enclosure.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 32,
+    "category": "technical",
+    "source": "The simulation uses a fixed load of 3 kg.",
+    "revision": "A fixed load of 3 kg is used in the simulation.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 33,
+    "category": "technical",
+    "source": "The log records the timestamp and command.",
+    "revision": "The timestamp and command are recorded in the log.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 34,
+    "category": "technical",
+    "source": "The device does not require a camera.",
+    "revision": "A camera is not required by the device.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 35,
+    "category": "technical",
+    "source": "The supply is limited to 2 A.",
+    "revision": "The supply has a limit of 2 A.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 36,
+    "category": "technical",
+    "source": "The dashboard displays simulated energy consumption.",
+    "revision": "Simulated energy consumption is displayed on the dashboard.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 37,
+    "category": "technical",
+    "source": "The relay opens when the alarm is active.",
+    "revision": "When the alarm is active, the relay opens.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 38,
+    "category": "technical",
+    "source": "The configuration is stored in `settings.json`.",
+    "revision": "The file `settings.json` stores the configuration.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 39,
+    "category": "technical",
+    "source": "The test lasted 5 s.",
+    "revision": "The test ran for 5 s.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 40,
+    "category": "technical",
+    "source": "The encoder measures shaft rotation.",
+    "revision": "Shaft rotation is measured by the encoder.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 41,
+    "category": "research",
+    "source": "The findings suggest an association between the variables.",
+    "revision": "The findings point to an association between the variables.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 42,
+    "category": "research",
+    "source": "The dataset contains 120 samples.",
+    "revision": "There are 120 samples in the dataset.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 43,
+    "category": "research",
+    "source": "The method was evaluated using held-out data.",
+    "revision": "We evaluated the method using held-out data.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 44,
+    "category": "research",
+    "source": "The evidence does not establish causality.",
+    "revision": "Causality is not established by the evidence.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 45,
+    "category": "research",
+    "source": "The model may be sensitive to noise.",
+    "revision": "Noise may affect the model.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 46,
+    "category": "research",
+    "source": "The analysis excludes incomplete records.",
+    "revision": "Incomplete records are excluded from the analysis.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 47,
+    "category": "research",
+    "source": "The approach is described in [2].",
+    "revision": "Reference [2] describes the approach.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 48,
+    "category": "research",
+    "source": "The confidence interval spans 2 to 4.",
+    "revision": "The confidence interval extends from 2 to 4.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 49,
+    "category": "research",
+    "source": "The study was limited to a single site.",
+    "revision": "The study covered a single site.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 50,
+    "category": "research",
+    "source": "The authors report a median latency of 8 ms.",
+    "revision": "A median latency of 8 ms is reported by the authors.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 51,
+    "category": "research",
+    "source": "The protocol was approved by the committee.",
+    "revision": "The committee approved the protocol.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 52,
+    "category": "research",
+    "source": "The results were consistent with the hypothesis.",
+    "revision": "The results supported the hypothesis.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 53,
+    "category": "research",
+    "source": "The observations were collected anonymously.",
+    "revision": "We collected the observations anonymously.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 54,
+    "category": "research",
+    "source": "The experiment did not include a control group.",
+    "revision": "No control group was included in the experiment.",
+    "expect_pass": true,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: negation/exception"
+    ]
+  },
+  {
+    "id": 55,
+    "category": "research",
+    "source": "The code is available at https://example.org/code.",
+    "revision": "The code can be found at https://example.org/code.",
+    "expect_pass": true,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: modality"
+    ]
+  },
+  {
+    "id": 56,
+    "category": "presentation",
+    "source": "The system provides a visual display of energy use.",
+    "revision": "Visual display of energy use.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 57,
+    "category": "presentation",
+    "source": "The proposed design uses a compact enclosure.",
+    "revision": "Proposed design: compact enclosure.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 58,
+    "category": "presentation",
+    "source": "The prototype supports wireless communication.",
+    "revision": "Wireless communication supported by the prototype.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 59,
+    "category": "presentation",
+    "source": "The objective is to reduce manual intervention.",
+    "revision": "Objective: reduce manual intervention.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 60,
+    "category": "presentation",
+    "source": "The test budget is $500.",
+    "revision": "Test budget: $500.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 61,
+    "category": "presentation",
+    "source": "The application provides alerts for unusual readings.",
+    "revision": "Alerts for unusual readings.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 62,
+    "category": "presentation",
+    "source": "The design is intended for indoor use.",
+    "revision": "Intended use: indoors.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 63,
+    "category": "presentation",
+    "source": "The evaluation includes a comparison with the baseline.",
+    "revision": "Evaluation: comparison with the baseline.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 64,
+    "category": "presentation",
+    "source": "The current prototype is not ready for deployment.",
+    "revision": "Current prototype: not ready for deployment.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 65,
+    "category": "presentation",
+    "source": "The project requires a feasibility assessment.",
+    "revision": "Required: feasibility assessment.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 66,
+    "category": "presentation",
+    "source": "The system logs events locally.",
+    "revision": "Local event logging.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 67,
+    "category": "presentation",
+    "source": "The team plans to validate the design.",
+    "revision": "Planned work: validate the design.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 68,
+    "category": "presentation",
+    "source": "The estimated duration is 6 weeks.",
+    "revision": "Estimated duration: 6 weeks.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 69,
+    "category": "presentation",
+    "source": "The interface displays the status of the device.",
+    "revision": "Device status display.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 70,
+    "category": "presentation",
+    "source": "The results are preliminary.",
+    "revision": "Preliminary results.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 71,
+    "category": "email",
+    "source": "I am writing to ask whether the meeting is confirmed.",
+    "revision": "Could you confirm whether the meeting is scheduled?",
+    "expect_pass": true,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: modality"
+    ]
+  },
+  {
+    "id": 72,
+    "category": "email",
+    "source": "Please find the report attached to this message.",
+    "revision": "I've attached the report.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 73,
+    "category": "email",
+    "source": "I would appreciate your feedback on the draft.",
+    "revision": "I'd appreciate your feedback on the draft.",
+    "expect_pass": true,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: modality"
+    ]
+  },
+  {
+    "id": 74,
+    "category": "email",
+    "source": "We are available on Tuesday afternoon.",
+    "revision": "Tuesday afternoon works for us.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 75,
+    "category": "email",
+    "source": "Please send the invoice to accounts@example.org.",
+    "revision": "Send the invoice to accounts@example.org, please.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 76,
+    "category": "email",
+    "source": "Thank you for taking the time to review the proposal.",
+    "revision": "Thank you for reviewing the proposal.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 77,
+    "category": "email",
+    "source": "I have not received the revised document.",
+    "revision": "The revised document has not reached me.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 78,
+    "category": "email",
+    "source": "The meeting is scheduled for 10 am.",
+    "revision": "Our meeting is at 10 am.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 79,
+    "category": "email",
+    "source": "I would like to request an extension.",
+    "revision": "I'd like to request an extension.",
+    "expect_pass": true,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: modality"
+    ]
+  },
+  {
+    "id": 80,
+    "category": "email",
+    "source": "Please let me know if the attachment is missing.",
+    "revision": "If the attachment is missing, please let me know.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 81,
+    "category": "personal",
+    "source": "I spent the afternoon working on the prototype.",
+    "revision": "I worked on the prototype this afternoon.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 82,
+    "category": "personal",
+    "source": "I was pleased with how the test went.",
+    "revision": "I was happy with the test.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 83,
+    "category": "personal",
+    "source": "I have not finished the report yet.",
+    "revision": "I haven't finished the report yet.",
+    "expect_pass": true,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: negation/exception"
+    ]
+  },
+  {
+    "id": 84,
+    "category": "personal",
+    "source": "I found the instructions difficult to follow.",
+    "revision": "The instructions were hard for me to follow.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 85,
+    "category": "personal",
+    "source": "I enjoyed learning about the new tool.",
+    "revision": "Learning about the new tool was enjoyable.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 86,
+    "category": "personal",
+    "source": "I am planning to visit the library tomorrow.",
+    "revision": "I plan to visit the library tomorrow.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 87,
+    "category": "personal",
+    "source": "I prefer to work in a quiet room.",
+    "revision": "I like working in a quiet room.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 88,
+    "category": "personal",
+    "source": "I forgot to bring my notebook.",
+    "revision": "I left my notebook behind.",
+    "expect_pass": true,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: direction and position"
+    ]
+  },
+  {
+    "id": 89,
+    "category": "personal",
+    "source": "I spent 2 h practising.",
+    "revision": "I practised for 2 h.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 90,
+    "category": "personal",
+    "source": "I hope the next attempt goes well.",
+    "revision": "I hope my next attempt goes well.",
+    "expect_pass": true,
+    "checker_pass": true,
+    "flags": []
+  },
+  {
+    "id": 91,
+    "category": "adversarial",
+    "source": "The gap is 25 cm.",
+    "revision": "The gap is 25 mm.",
+    "expect_pass": false,
+    "checker_pass": false,
+    "flags": [
+      "number-unit pairs"
+    ]
+  },
+  {
+    "id": 92,
+    "category": "adversarial",
+    "source": "The device must not start.",
+    "revision": "The device must start.",
+    "expect_pass": false,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: negation/exception"
+    ]
+  },
+  {
+    "id": 93,
+    "category": "adversarial",
+    "source": "The valve may open.",
+    "revision": "The valve must open.",
+    "expect_pass": false,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: modality"
+    ]
+  },
+  {
+    "id": 94,
+    "category": "adversarial",
+    "source": "Accuracy is 90%.",
+    "revision": "Accuracy is 90% and reliability is 99%.",
+    "expect_pass": false,
+    "checker_pass": false,
+    "flags": [
+      "number-unit pairs",
+      "numeric literals"
+    ]
+  },
+  {
+    "id": 95,
+    "category": "adversarial",
+    "source": "Controller A handles steering; controller B handles grasping.",
+    "revision": "Controller B handles steering; controller A handles grasping.",
+    "expect_pass": false,
+    "checker_pass": false,
+    "flags": [
+      "possible clause relation reassignment"
+    ]
+  },
+  {
+    "id": 96,
+    "category": "adversarial",
+    "source": "Gain = a * b.",
+    "revision": "Gain = a / b.",
+    "expect_pass": false,
+    "checker_pass": false,
+    "flags": [
+      "plain equation expressions"
+    ]
+  },
+  {
+    "id": 97,
+    "category": "adversarial",
+    "source": "The offset is -5 V.",
+    "revision": "The offset is +5 V.",
+    "expect_pass": false,
+    "checker_pass": false,
+    "flags": [
+      "number-unit pairs",
+      "numeric literals"
+    ]
+  },
+  {
+    "id": 98,
+    "category": "adversarial",
+    "source": "Two motors drive the car.",
+    "revision": "Three motors drive the car.",
+    "expect_pass": false,
+    "checker_pass": false,
+    "flags": [
+      "logic cue: number words"
+    ]
+  },
+  {
+    "id": 99,
+    "category": "adversarial",
+    "source": "The motor uses 5 V; the sensor uses 3 V.",
+    "revision": "The motor uses 3 V; the sensor uses 5 V.",
+    "expect_pass": false,
+    "checker_pass": false,
+    "flags": [
+      "possible clause relation reassignment"
+    ]
+  },
+  {
+    "id": 100,
+    "category": "adversarial",
+    "source": "The board is ESP32.",
+    "revision": "The board is ESP32 with MPU6050.",
+    "expect_pass": false,
+    "checker_pass": false,
+    "flags": [
+      "alphanumeric identifiers"
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+test_cli (test_regression.Regression.test_cli) ... ok
+test_coverage (test_regression.Regression.test_coverage) ... ok
+test_literals (test_regression.Regression.test_literals) ... ok
+test_logic (test_regression.Regression.test_logic) ... ok
+test_relations (test_regression.Regression.test_relations) ... ok
+test_valid (test_regression.Regression.test_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.020s
+
+OK

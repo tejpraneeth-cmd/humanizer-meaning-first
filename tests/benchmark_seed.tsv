@@ -1,0 +1,100 @@
+academic|The purpose of this experiment is to examine friction.|This experiment examines friction.
+academic|It is important to note that the sample was dry.|The sample was dry.
+academic|The observations were recorded in a notebook.|We recorded the observations in a notebook.
+academic|A comparison was made between the specimens.|We compared the specimens.
+academic|The apparatus was cleaned prior to use.|The apparatus was cleaned before use.
+academic|The diagram illustrates the arrangement of the apparatus.|The diagram shows how the apparatus is arranged.
+academic|The aim is to determine the density of the material.|The aim is to find the density of the material.
+academic|The solution was prepared using distilled water.|We prepared the solution with distilled water.
+academic|The readings were obtained at room temperature.|We took the readings at room temperature.
+academic|The results are presented in the appendix.|The appendix presents the results.
+academic|The procedure was repeated to assess consistency.|We repeated the procedure to assess consistency.
+academic|The sample was placed on a flat surface.|We placed the sample on a flat surface.
+academic|The report provides an explanation of the observed behaviour.|The report explains the observed behaviour.
+academic|The equipment was inspected for damage.|We inspected the equipment for damage.
+academic|The graph shows a relationship between the variables.|The graph shows how the variables are related.
+academic|The mixture was stirred until it became clear.|We stirred the mixture until it became clear.
+academic|The calculation assumes that the surface is smooth.|The calculation assumes a smooth surface.
+academic|The experiment was conducted in the laboratory.|We conducted the experiment in the laboratory.
+academic|The measured mass was 25 g.|The mass measured 25 g.
+academic|The uncertainty was estimated from repeated measurements.|We estimated the uncertainty from repeated measurements.
+technical|The ESP32 samples the sensor at 100 Hz.|At 100 Hz, the ESP32 samples the sensor.
+technical|The chassis has a mass of 450 g.|The chassis weighs 450 g.
+technical|The battery supplies 7.4 V to the circuit.|The circuit receives 7.4 V from the battery.
+technical|The gripper is actuated by the servo.|The servo actuates the gripper.
+technical|The firmware stores the calibration parameters.|Calibration parameters are stored by the firmware.
+technical|The motor must remain disabled during calibration.|During calibration, the motor must remain disabled.
+technical|The wheel diameter is 40 mm.|The wheels have a diameter of 40 mm.
+technical|The filter removes isolated measurement spikes.|Isolated measurement spikes are removed by the filter.
+technical|The controller transmits commands over ESP-NOW.|Commands are transmitted by the controller over ESP-NOW.
+technical|The sensor has an offset of -5 V.|An offset of -5 V is present in the sensor.
+technical|The enclosure protects the circuit from dust.|Dust protection is provided by the enclosure.
+technical|The simulation uses a fixed load of 3 kg.|A fixed load of 3 kg is used in the simulation.
+technical|The log records the timestamp and command.|The timestamp and command are recorded in the log.
+technical|The device does not require a camera.|A camera is not required by the device.
+technical|The supply is limited to 2 A.|The supply has a limit of 2 A.
+technical|The dashboard displays simulated energy consumption.|Simulated energy consumption is displayed on the dashboard.
+technical|The relay opens when the alarm is active.|When the alarm is active, the relay opens.
+technical|The configuration is stored in `settings.json`.|The file `settings.json` stores the configuration.
+technical|The test lasted 5 s.|The test ran for 5 s.
+technical|The encoder measures shaft rotation.|Shaft rotation is measured by the encoder.
+research|The findings suggest an association between the variables.|The findings point to an association between the variables.
+research|The dataset contains 120 samples.|There are 120 samples in the dataset.
+research|The method was evaluated using held-out data.|We evaluated the method using held-out data.
+research|The evidence does not establish causality.|Causality is not established by the evidence.
+research|The model may be sensitive to noise.|Noise may affect the model.
+research|The analysis excludes incomplete records.|Incomplete records are excluded from the analysis.
+research|The approach is described in [2].|Reference [2] describes the approach.
+research|The confidence interval spans 2 to 4.|The confidence interval extends from 2 to 4.
+research|The study was limited to a single site.|The study covered a single site.
+research|The authors report a median latency of 8 ms.|A median latency of 8 ms is reported by the authors.
+research|The protocol was approved by the committee.|The committee approved the protocol.
+research|The results were consistent with the hypothesis.|The results supported the hypothesis.
+research|The observations were collected anonymously.|We collected the observations anonymously.
+research|The experiment did not include a control group.|No control group was included in the experiment.
+research|The code is available at https://example.org/code.|The code can be found at https://example.org/code.
+presentation|The system provides a visual display of energy use.|Visual display of energy use.
+presentation|The proposed design uses a compact enclosure.|Proposed design: compact enclosure.
+presentation|The prototype supports wireless communication.|Wireless communication supported by the prototype.
+presentation|The objective is to reduce manual intervention.|Objective: reduce manual intervention.
+presentation|The test budget is $500.|Test budget: $500.
+presentation|The application provides alerts for unusual readings.|Alerts for unusual readings.
+presentation|The design is intended for indoor use.|Intended use: indoors.
+presentation|The evaluation includes a comparison with the baseline.|Evaluation: comparison with the baseline.
+presentation|The current prototype is not ready for deployment.|Current prototype: not ready for deployment.
+presentation|The project requires a feasibility assessment.|Required: feasibility assessment.
+presentation|The system logs events locally.|Local event logging.
+presentation|The team plans to validate the design.|Planned work: validate the design.
+presentation|The estimated duration is 6 weeks.|Estimated duration: 6 weeks.
+presentation|The interface displays the status of the device.|Device status display.
+presentation|The results are preliminary.|Preliminary results.
+email|I am writing to ask whether the meeting is confirmed.|Could you confirm whether the meeting is scheduled?
+email|Please find the report attached to this message.|I've attached the report.
+email|I would appreciate your feedback on the draft.|I'd appreciate your feedback on the draft.
+email|We are available on Tuesday afternoon.|Tuesday afternoon works for us.
+email|Please send the invoice to accounts@example.org.|Send the invoice to accounts@example.org, please.
+email|Thank you for taking the time to review the proposal.|Thank you for reviewing the proposal.
+email|I have not received the revised document.|The revised document has not reached me.
+email|The meeting is scheduled for 10 am.|Our meeting is at 10 am.
+email|I would like to request an extension.|I'd like to request an extension.
+email|Please let me know if the attachment is missing.|If the attachment is missing, please let me know.
+personal|I spent the afternoon working on the prototype.|I worked on the prototype this afternoon.
+personal|I was pleased with how the test went.|I was happy with the test.
+personal|I have not finished the report yet.|I haven't finished the report yet.
+personal|I found the instructions difficult to follow.|The instructions were hard for me to follow.
+personal|I enjoyed learning about the new tool.|Learning about the new tool was enjoyable.
+personal|I am planning to visit the library tomorrow.|I plan to visit the library tomorrow.
+personal|I prefer to work in a quiet room.|I like working in a quiet room.
+personal|I forgot to bring my notebook.|I left my notebook behind.
+personal|I spent 2 h practising.|I practised for 2 h.
+personal|I hope the next attempt goes well.|I hope my next attempt goes well.
+adversarial|The gap is 25 cm.|The gap is 25 mm.
+adversarial|The device must not start.|The device must start.
+adversarial|The valve may open.|The valve must open.
+adversarial|Accuracy is 90%.|Accuracy is 90% and reliability is 99%.
+adversarial|Controller A handles steering; controller B handles grasping.|Controller B handles steering; controller A handles grasping.
+adversarial|Gain = a * b.|Gain = a / b.
+adversarial|The offset is -5 V.|The offset is +5 V.
+adversarial|Two motors drive the car.|Three motors drive the car.
+adversarial|The motor uses 5 V; the sensor uses 3 V.|The motor uses 3 V; the sensor uses 5 V.
+adversarial|The board is ESP32.|The board is ESP32 with MPU6050.

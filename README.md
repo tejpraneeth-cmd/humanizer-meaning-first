@@ -1,6 +1,6 @@
-# Humanizer — Meaning First
+# humanizer-meaning-first-beta 
 
-**Consolidated Edition**
+**v2.0 development candidate — not a validated release**
 
 A meaning-preserving editorial skill for AI assistants. Improve awkward, repetitive or overly formulaic English without introducing unsupported information, losing detail or changing the author's intent.
 
@@ -8,14 +8,14 @@ Designed for academic writing, technical reports, research papers, project docum
 
 ## Features
 
-- **Sentence locking:** preserve the number, order and meaning of sentences by default.
-- **Meaning preservation:** retain facts, numbers, units, citations, technical terminology, conditions, uncertainty and logical relationships.
-- **Natural editing:** improve grammar, sentence construction, flow and word choice without forcing casual language or unnecessary synonym substitutions.
-- **Author voice:** retain the original viewpoint, register, meaningful imagery and distinctive details.
-- **British English:** use British English by default when the desired variety is unclear; respect the user's requested variety and established house style.
-- **Two-way review:** check the revision against the original for both added and missing information.
-- **Automated invariant checks:** optionally run a local Python checker to flag changes in selected anchors, numerical values, written-out numbers, ordinals, directional terms and logical markers.
-- **Conservative fallback:** retain an original sentence if a faithful improvement cannot be established.
+* **Sentence locking:** preserve sentence count and order in Strict mode; other modes use contiguous groups.
+* **Meaning preservation:** retain facts, numbers, units, citations, technical terminology, conditions, uncertainty and logical relationships.
+* **Natural editing:** improve grammar, sentence construction, flow and word choice without forcing casual language or unnecessary synonym substitutions.
+* **Author voice:** retain the original viewpoint, register, meaningful imagery and distinctive details.
+* **Source language:** follow source spelling and language by default; respect the user's requested variety and established house style.
+* **Two-way review:** check the revision against the original for both added and missing information.
+* **Automated invariant checks:** optionally run a local Python checker to flag changes in selected anchors, numerical values, written-out numbers, ordinals, directional terms and logical markers.
+* **Conservative fallback:** retain an original sentence if a faithful improvement cannot be established.
 
 ## Example
 
@@ -54,21 +54,21 @@ The goal is faithful editing rather than maximising the amount of rewritten text
 The checker uses Python 3 and its standard library. From the repository root, run:
 
 ```bash
-python3 scripts/check_invariants.py SOURCE.txt REVISION.txt \
-  --scope blocks \
-  --aligned-pairs PAIRS.json \
-  --review-logic \
+python3 scripts/check\_invariants.py SOURCE.txt REVISION.txt \\
+  --scope blocks \\
+  --aligned-pairs PAIRS.json \\
+  --review-logic \\
   --protect-file TERMS.json
 ```
 
-- `SOURCE.txt` and `REVISION.txt`: the exact original and edited UTF-8 text.
-- `PAIRS.json`: a JSON array containing ordered, complete source/revision pairs. Each object has exactly two string fields, `source` and `revision`. Include one pair per sentence or other discrete text unit, covering both files in their original order.
-- `TERMS.json`: a JSON array of exact terms, names or phrases selected from the source for protection. Use `[]` if there are no additional terms.
+* `SOURCE.txt` and `REVISION.txt`: the exact original and edited UTF-8 text.
+* `PAIRS.json`: a JSON array containing ordered, complete source/revision pairs. Each object has exactly two string fields, `source` and `revision`. Include one pair per sentence or other discrete text unit, covering both files in their original order.
+* `TERMS.json`: a JSON array of exact terms, names or phrases selected from the source for protection. Use `\[]` if there are no additional terms.
 
 For example, an illustrative alignment file for a one-sentence document is:
 
 ```json
-[
+\[
   {
     "source": "The right glove is responsible for controlling the car.",
     "revision": "The right glove controls the car."
@@ -79,16 +79,16 @@ For example, an illustrative alignment file for a one-sentence document is:
 A corresponding protected-term file could contain:
 
 ```json
-["right glove"]
+\["right glove"]
 ```
 
 Exit codes:
 
-| Code | Meaning |
-| --- | --- |
-| 0 | No differences detected in the scanned anchors |
-| 1 | One or more differences require review |
-| 2 | Invalid input, protected anchors or alignment |
+|Code|Meaning|
+|-|-|
+|0|No differences detected in the scanned anchors|
+|1|One or more differences require review|
+|2|Invalid input, protected anchors or alignment|
 
 Always review the results in context. A clean report is not proof of semantic equivalence, factual correctness or citation validity.
 
@@ -107,13 +107,13 @@ Always review the results in context. A clean report is not proof of semantic eq
 │   ├── editing-examples.md
 │   └── style-decisions.md
 └── scripts/
-    └── check_invariants.py
+    └── check\_invariants.py
 ```
 
-- [SKILL.md](SKILL.md) — main editorial instructions and verification workflow.
-- [Editing examples](references/editing-examples.md) — examples of faithful edits and meaning-drift risks.
-- [Style decisions](references/style-decisions.md) — context-sensitive guidance for style and genre.
-- [Invariant checker](scripts/check_invariants.py) — optional literal and logic-marker verification.
+* [SKILL.md](SKILL.md) — main editorial instructions and verification workflow.
+* [Editing examples](references/editing-examples.md) — examples of faithful edits and meaning-drift risks.
+* [Style decisions](references/style-decisions.md) — context-sensitive guidance for style and genre.
+* [Invariant checker](scripts/check_invariants.py) — optional literal and logic-marker verification.
 
 ## Validation and limitations
 
@@ -130,3 +130,8 @@ This is an independently modified, meaning-preserving edition based on [blader/h
 Distributed under the MIT licence. The original copyright and permission notice are retained in [LICENSE](LICENSE).
 
 Original copyright: Copyright (c) 2025 Siqi Chen.
+
+## v2.0 development
+
+See `references/editing-modes.md` and `benchmarks/results.md`. Original CLI remains supported.
+
