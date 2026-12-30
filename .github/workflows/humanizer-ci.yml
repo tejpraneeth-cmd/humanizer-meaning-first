@@ -1,0 +1,42 @@
+name: Humanizer validation
+
+on:
+  push:
+    branches: [v2-beta]
+  pull_request:
+    branches: [v2-beta]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Regression (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+
+  stable-gate-a:
+    name: Gate A (stable release threshold)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run fixed benchmark
+        run: python tests/run_benchmark.py
