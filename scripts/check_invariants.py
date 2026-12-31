@@ -287,6 +287,23 @@ def equivalent_inclusion_negation(source, revised, left, right):
     binding = negative_inclusion_binding(source)
     return binding is not None and binding == negative_inclusion_binding(revised)
 
+# Narrow whole-sentence equivalence: preserve the exact subject and location.
+# This exception is limited to the modality cue, not other invariant checks.
+_AVAILABILITY_SUBJECT = r"(?:The|the) (?:code|source code|documentation|dataset|data set|report|manual|guide|paper|article|software|file|repository|source files)"
+_AVAILABILITY_LOCATION = r"(?:online|at the specified URL|at https?://[A-Za-z0-9][^\s<>\x22\x27()\[\],;!?]*?)"
+_AVAILABILITY = re.compile(
+    rf"(?P<subject>{_AVAILABILITY_SUBJECT}) is available (?P<location>{_AVAILABILITY_LOCATION})\."
+)
+
+def equivalent_availability(source, revised, left, right):
+    if (left, right) == (Counter({"can": 1}), Counter()):
+        source, revised, left, right = revised, source, right, left
+    if left or right != Counter({"can": 1}):
+        return False
+    m = _AVAILABILITY.fullmatch(source.strip())
+    return bool(m and revised.strip() ==
+                f"{m['subject']} can be found {m['location']}.")
+
 def compare(source, revised, protected=(), review_logic=False):
     discrepancies = []
     patterns = dict(PATTERNS)
@@ -312,6 +329,8 @@ def compare(source, revised, protected=(), review_logic=False):
             left, right = extract(kind, pattern, source), extract(kind, pattern, revised)
         missing, added = left - right, right - left
         if kind == "logic cue: negation/exception" and equivalent_inclusion_negation(source, revised, left, right):
+            continue
+        if kind == "logic cue: modality" and equivalent_availability(source, revised, left, right):
             continue
         if kind == "logic cue: quantities and scope" and missing == Counter({"between": 1}) and not added:
             m = re.search(r"\bbetween\s+([\w\s-]+?)\s+and\s+([\w\s-]+?)(?=[.;,]|$)", source, re.I)
